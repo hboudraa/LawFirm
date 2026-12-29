@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <h1 class="h4 mb-2">{{ title }}</h1>
+  {% if note %}<p class="text-secondary">{{ note }}</p>{% endif %}
+  {% if locked %}<div class="alert alert-info">هذا الحساب أو الدور يملك كل الصلاحيات ولا يُعدَّل.</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>الوحدة</th>{% for c in rows.0.cells %}<th class="text-center">{{ c.label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for row in rows %}
+      <tr><td>{{ row.label }}</td>
+        {% for c in row.cells %}<td class="text-center"><input class="form-check-input" type="checkbox" name="perms" value="{{ c.code }}" {% if c.checked %}checked{% endif %} {% if locked %}disabled{% endif %}></td>{% endfor %}
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% for e in extras %}
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="perms" id="x-{{ forloop.counter }}" value="{{ e.code }}" {% if e.checked %}checked{% endif %} {% if locked %}disabled{% endif %}><label class="form-check-label" for="x-{{ forloop.counter }}">{{ e.label }}</label></div>
+    {% endfor %}
+    <div class="d-flex gap-2 mt-3">
+      {% if not locked %}<button class="btn btn-primary">حفظ</button>{% endif %}
+      <a class="btn btn-outline-secondary" href="{{ cancel_url }}">رجوع</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}المستخدمون{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">المستخدمون</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounts:role_list' %}">الأدوار</a>
+  {% if perms_app.users_add %}<a class="btn btn-primary btn-sm" href="{% url 'accounts:user_create' %}">مستخدم جديد</a>{% endif %}
+</div>
+<form class="mb-3" method="get"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="بحث بالاسم أو اسم المستخدم"></form>
+<div class="panel p-0 table-responsive">
+<table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th></th></tr></thead>
+  <tbody>
+  {% for u in object_list %}
+    <tr>
+      <td>{{ u }} <span class="text-secondary small">({{ u.username }})</span></td>
+      <td>{{ u.role|default:"—" }}{% if u.is_superuser %} <span class="badge text-bg-warning">مدير النظام</span>{% endif %}</td>
+      <td>{% if u.is_active %}<span class="badge text-bg-success">فعّال</span>{% else %}<span class="badge text-bg-secondary">معطّل</span>{% endif %}</td>
+      <td class="text-end">
+        {% if perms_app.users_change %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_edit' u.pk %}">تعديل</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_permissions' u.pk %}">الصلاحيات</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_password' u.pk %}">كلمة المرور</a>
+        {% if u.totp_enabled %}<form class="d-inline" method="post" action="{% url 'accounts:user_reset_2fa' u.pk %}" data-confirm="إعادة تعيين التحقق بخطوتين لهذا المستخدم؟">{% csrf_token %}<button class="btn btn-sm btn-outline-warning">إعادة تعيين 2FA</button></form>{% endif %}
+        <form class="d-inline" method="post" action="{% url 'accounts:user_toggle' u.pk %}">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-{% if u.is_active %}danger{% else %}success{% endif %}">{% if u.is_active %}تعطيل{% else %}تفعيل{% endif %}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-secondary py-4">لا يوجد مستخدمون.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

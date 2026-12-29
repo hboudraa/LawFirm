@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}الوثائق{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">الوثائق</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="اسم الوثيقة أو رقم الملف أو الموكل"></div>
+  <div class="col-md-2"><select class="form-select" name="nature"><option value="">كل الطبائع</option>{% for v, l in natures %}<option value="{{ v }}" {% if request.GET.nature == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="status"><option value="">كل الحالات</option><option value="unreturned" {% if request.GET.status == 'unreturned' %}selected{% endif %}>غير مستردة (عند المكتب أو المحكمة)</option><option value="overdue" {% if request.GET.status == 'overdue' %}selected{% endif %}>متأخرة الإرجاع</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-3 d-flex gap-2"><div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="archived" value="1" id="arch" {% if request.GET.archived == '1' %}checked{% endif %}><label class="form-check-label" for="arch">الأرشيف</label></div><button class="btn btn-outline-secondary ms-auto">بحث</button></div>
+</form>
+<div class="panel p-0 table-responsive">
+<table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>الوثيقة</th><th>الملف</th><th>الموكل</th><th>الطبيعة</th><th>الحالة</th><th>استُلمت</th></tr></thead>
+  <tbody>
+  {% for d in object_list %}
+  <tr>
+    <td><a href="{% url 'documents:detail' d.pk %}">{{ d.name }}</a></td>
+    <td>{{ d.case_file.number }}</td><td>{{ d.client.display_name }}</td>
+    <td>{% if d.is_original %}<span class="badge text-bg-warning">أصلية</span>{% else %}نسخة{% endif %}</td>
+    <td>{{ d.get_status_display }}{% if d.is_archived %} <span class="badge text-bg-secondary">مؤرشفة</span>{% endif %}</td>
+    <td>{{ d.received_on|date:"d/m/Y" }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-secondary py-4">لا توجد وثائق.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

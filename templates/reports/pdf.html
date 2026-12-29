@@ -1,0 +1,51 @@
+{% load reporting %}<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>{{ report.title }}</title>
+<style>
+  @font-face { font-family: "CairoLat"; font-weight: 400; src: url("/static/fonts/cairo-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "CairoLat"; font-weight: 700; src: url("/static/fonts/cairo-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "CairoAr"; font-weight: 400; src: url("/static/fonts/cairo-arabic-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "CairoAr"; font-weight: 700; src: url("/static/fonts/cairo-arabic-700-normal.woff2") format("woff2"); }
+  @page { size: A4 {% if report.landscape %}landscape{% endif %}; margin: 1.6cm 1.4cm 2cm;
+          @bottom-center { content: "صفحة " counter(page) " من " counter(pages); font-family: CairoAr, CairoLat; font-size: 9pt; color: #555; } }
+  body { font-family: "CairoLat", "CairoAr", sans-serif; font-size: 10pt; color: #111; direction: rtl; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f2a4a; padding-bottom: 8px; }
+  .head img { max-height: 54px; }
+  .head .office { font-weight: 700; font-size: 13pt; color: #0f2a4a; }
+  .head small { display: block; color: #444; font-size: 8.5pt; line-height: 1.5; }
+  h1 { text-align: center; font-size: 16pt; margin: 14px 0 2px; }
+  .sub { text-align: center; font-size: 11pt; color: #333; margin-bottom: 8px; }
+  .meta { width: 100%; margin: 8px 0; font-size: 9.5pt; border-collapse: collapse; }
+  .meta td { padding: 2px 6px; }
+  h2 { font-size: 11.5pt; color: #0f2a4a; border-bottom: 1px solid #b8923a; padding-bottom: 2px; margin: 16px 0 6px; page-break-after: avoid; }
+  table.grid { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  table.grid th { background: #0f2a4a; color: #fff; padding: 4px 6px; text-align: right; }
+  table.grid td { border-bottom: 1px solid #ddd; padding: 4px 6px; vertical-align: top; }
+  table.grid tr:nth-child(even) td { background: #f5f7fa; }
+  table.grid tr { page-break-inside: avoid; }
+  table.kv { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  table.kv th { width: 28%; text-align: right; background: #eef1f6; padding: 4px 6px; border: 1px solid #d8dde6; }
+  table.kv td { padding: 4px 6px; border: 1px solid #d8dde6; }
+  .totals { margin-top: 5px; font-weight: 700; font-size: 10pt; }
+  .empty { color: #777; }
+  .printed { margin-top: 18px; font-size: 8pt; color: #666; }
+</style></head><body>
+<div class="head">
+  <div><span class="office">{{ office.name }}</span>
+    <small>{{ office.address }}{% if office.phone_1 %} — {{ office.phone_1 }}{% endif %}{% if office.phone_2 %} — {{ office.phone_2 }}{% endif %}{% if office.email %} — {{ office.email }}{% endif %}{% if office.tax_id %}<br>الرقم الجبائي: {{ office.tax_id }}{% endif %}</small></div>
+  <div style="text-align:left">{% if logo_src %}<img src="{{ logo_src }}" alt="">{% endif %}
+    <small>{% if lawyer.full_name %}الأستاذ(ة) {{ lawyer.full_name }}{% endif %}{% if lawyer.bar_council %}<br>{{ lawyer.bar_council }}{% endif %}</small></div>
+</div>
+<h1>{{ report.title }}</h1>{% if report.subtitle %}<div class="sub">{{ report.subtitle }}</div>{% endif %}
+{% if report.meta %}<table class="meta"><tr>{% for k, v in report.meta %}<td><strong>{{ k }}:</strong> {{ v|fmt }}</td>{% endfor %}</tr></table>{% endif %}
+{% for sec in report.sections %}
+  <h2>{{ sec.title }}</h2>
+  {% if sec.kv %}<table class="kv">{% for k, v in sec.kv %}<tr><th>{{ k }}</th><td>{{ v|fmt }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if sec.headers %}
+    {% if sec.rows %}<table class="grid"><thead><tr>{% for h in sec.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in sec.rows %}<tr>{% for v in row %}<td>{{ v|fmt }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty">{{ sec.empty_text }}</div>{% endif %}
+  {% endif %}
+  {% for k, v in sec.totals %}<div class="totals">{{ k }}: {{ v|fmt }}</div>{% endfor %}
+{% endfor %}
+<div class="printed">طُبع بتاريخ {{ printed_at|fmt }} — {{ printed_by }}{% if office.footer_text %}<br>{{ office.footer_text }}{% endif %}</div>
+</body></html>

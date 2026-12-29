@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}حسابي{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">حسابي</h1>
+<div class="row g-3">
+  <div class="col-md-6"><div class="panel h-100"><h2 class="h6">كلمة المرور</h2>
+    <p class="text-secondary small">غيّرها دورياً، ولا تشاركها مع أحد حتى من المكتب.</p>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'accounts:password_change' %}">تغيير كلمة المرور</a></div></div>
+  <div class="col-md-6"><div class="panel h-100"><h2 class="h6">التحقق بخطوتين</h2>
+    {% if request.user.totp_enabled %}
+      <p><span class="badge text-bg-success">مفعّل</span> رموز الاسترداد المتبقية: {{ request.user.recovery_codes|length }}</p>
+      <form class="d-inline" method="post" action="{% url 'accounts:two_factor_recovery' %}" data-confirm="ستُلغى الرموز القديمة. متابعة؟">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">رموز استرداد جديدة</button></form>
+      {% if not request.user.role.require_2fa %}<a class="btn btn-outline-danger btn-sm" href="{% url 'accounts:two_factor_disable' %}">إيقاف</a>{% else %}<span class="text-secondary small">إلزامي لدورك الوظيفي</span>{% endif %}
+    {% else %}
+      <p class="text-secondary small">يضيف رمزاً من هاتفك عند الدخول، فلا تكفي كلمة المرور وحدها لاختراق حسابك.</p>
+      <a class="btn btn-primary btn-sm" href="{% url 'accounts:two_factor_setup' %}">تفعيل</a>
+    {% endif %}</div></div>
+</div>
+{% endblock %}

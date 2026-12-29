@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">{{ object.name }}
+    {% if object.is_original %}<span class="badge text-bg-warning">أصلية</span>{% else %}<span class="badge text-bg-light">نسخة</span>{% endif %}
+    {% if object.is_archived %}<span class="badge text-bg-secondary">مؤرشفة</span>{% endif %}</h1>
+  {% if can_move and perms_app.documents_change %}<a class="btn btn-primary btn-sm" href="{% url 'documents:movement' object.pk %}">تسجيل حركة</a>{% endif %}
+  {% if perms_app.documents_change %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'documents:edit' object.pk %}">تعديل</a>{% endif %}
+  {% if perms_app.documents_delete %}<form method="post" action="{% url 'documents:archive' object.pk %}">{% csrf_token %}<button class="btn btn-outline-{% if object.is_archived %}success{% else %}danger{% endif %} btn-sm">{% if object.is_archived %}استعادة{% else %}أرشفة{% endif %}</button></form>{% endif %}
+</div>
+<div class="panel mb-3"><dl class="row mb-0">
+  <dt class="col-sm-3">الحالة الحالية</dt><dd class="col-sm-9"><strong>{{ object.get_status_display }}</strong></dd>
+  <dt class="col-sm-3">الملف</dt><dd class="col-sm-9"><a href="{% url 'cases:detail' object.case_file_id %}">{{ object.case_file.number }}</a></dd>
+  <dt class="col-sm-3">الموكل</dt><dd class="col-sm-9">{{ object.client.display_name }}</dd>
+  <dt class="col-sm-3">النوع</dt><dd class="col-sm-9">{{ object.document_type|default:"—" }}</dd>
+  <dt class="col-sm-3">استُلمت</dt><dd class="col-sm-9">{{ object.received_on|date:"d/m/Y" }} — {{ object.received_by|default:"—" }}</dd>
+  <dt class="col-sm-3">الإرجاع المتوقع</dt><dd class="col-sm-9">{{ object.expected_return_on|date:"d/m/Y"|default:"—" }}</dd>
+  <dt class="col-sm-3">النسخة الإلكترونية</dt><dd class="col-sm-9">{% if object.file %}<a href="{% url 'documents:file' object.pk %}">تنزيل</a>{% else %}—{% endif %}</dd>
+  <dt class="col-sm-3">ملاحظات</dt><dd class="col-sm-9">{{ object.notes|default:"—"|linebreaksbr }}</dd>
+</dl></div>
+<div class="panel"><h2 class="h6 mb-3">سجل حركة الوثيقة</h2>
+<table class="table table-sm mb-0"><thead><tr><th>الحركة</th><th>التاريخ</th><th>الجهة</th><th>الوصل</th><th>سجّلها</th><th></th></tr></thead><tbody>
+{% for m in movements %}<tr>
+  <td>{{ m.get_kind_display }}{% if m.notes %}<div class="text-secondary small">{{ m.notes }}</div>{% endif %}</td>
+  <td>{{ m.movement_date|date:"d/m/Y" }}</td><td>{{ m.court|default:"—" }}</td>
+  <td>{{ m.receipt_number|default:"—" }}</td><td>{{ m.recorded_by|default:"—" }}</td>
+  <td class="text-end">{% if m.receipt_number and perms_app.documents_print %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'documents:receipt' m.pk %}">طباعة الوصل</a>{% endif %}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

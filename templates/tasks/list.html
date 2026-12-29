@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}المهام{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3"><h1 class="h4 mb-0 me-auto">المهام</h1>
+  {% if perms_app.tasks_add %}<a class="btn btn-primary btn-sm" href="{% url 'tasks:create' %}">مهمة جديدة</a>{% endif %}</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="عنوان أو رقم ملف"></div>
+  <div class="col-md-2"><select class="form-select" name="status">
+    <option value="open" {% if status == 'open' %}selected{% endif %}>المفتوحة</option>
+    <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>المتأخرة</option>
+    <option value="all" {% if status == 'all' %}selected{% endif %}>الكل</option>
+    {% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="assignee"><option value="">كل الموظفين</option>{% for u in users %}<option value="{{ u.pk }}" {% if request.GET.assignee == u.pk|stringformat:"s" %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="priority"><option value="">كل الأولويات</option>{% for v, l in priorities %}<option value="{{ v }}" {% if request.GET.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><input class="form-control" type="date" name="from" value="{{ request.GET.from }}" title="من"></div>
+  <div class="col-md-1"><input class="form-control" type="date" name="to" value="{{ request.GET.to }}" title="إلى"></div>
+  <div class="col-md-1 d-flex gap-1"><div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="archived" value="1" id="arch" title="الأرشيف" {% if request.GET.archived == '1' %}checked{% endif %}></div><button class="btn btn-outline-secondary ms-auto">تصفية</button></div>
+</form>
+<div class="panel p-0 table-responsive"><table class="table table-hover mb-0 align-middle">
+<thead><tr><th>المهمة</th><th>المكلَّف</th><th>الملف</th><th>الموعد</th><th>الأولوية</th><th>الحالة</th><th></th></tr></thead><tbody>
+{% for t in object_list %}<tr>
+  <td>{{ t.title }}{% if t.client %}<div class="text-secondary small">{{ t.client.display_name }}</div>{% endif %}</td>
+  <td>{{ t.assignee }}</td>
+  <td>{% if t.case_file %}<a href="{% url 'cases:detail' t.case_file_id %}">{{ t.case_file.number }}</a>{% else %}—{% endif %}</td>
+  <td>{{ t.due_date|date:"d/m/Y"|default:"—" }}</td>
+  <td>{% if t.priority == 'urgent' %}<span class="badge text-bg-danger">{{ t.get_priority_display }}</span>{% elif t.priority == 'high' %}<span class="badge text-bg-warning">{{ t.get_priority_display }}</span>{% else %}{{ t.get_priority_display }}{% endif %}</td>
+  <td>{% if t.is_overdue %}<span class="badge text-bg-danger">متأخرة</span> {% endif %}{{ t.get_status_display }}{% if t.is_archived %} <span class="badge text-bg-secondary">مؤرشفة</span>{% endif %}</td>
+  <td class="text-end text-nowrap">
+    {% if perms_app.tasks_change %}
+      {% if t.status == 'new' %}<form class="d-inline" method="post" action="{% url 'tasks:status' t.pk 'start' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">ابدأ</button></form>{% endif %}
+      {% if t.status == 'new' or t.status == 'in_progress' %}<form class="d-inline" method="post" action="{% url 'tasks:status' t.pk 'done' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">أنجزت</button></form>
+        <form class="d-inline" method="post" action="{% url 'tasks:status' t.pk 'cancel' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">إلغاء</button></form>{% endif %}
+      {% if t.status == 'done' or t.status == 'cancelled' %}<form class="d-inline" method="post" action="{% url 'tasks:status' t.pk 'reopen' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">إعادة فتح</button></form>{% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'tasks:edit' t.pk %}">تعديل</a>
+    {% endif %}
+    {% if perms_app.tasks_delete %}<form class="d-inline" method="post" action="{% url 'tasks:archive' t.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if t.is_archived %}استعادة{% else %}أرشفة{% endif %}</button></form>{% endif %}
+  </td></tr>
+{% empty %}<tr><td colspan="7" class="text-center text-secondary py-4">لا توجد مهام.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

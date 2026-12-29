@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}التقرير المالي{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">التقرير المالي</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4">{{ form.date_from.label_tag }}{{ form.date_from }}</div>
+  <div class="col-md-4">{{ form.date_to.label_tag }}{{ form.date_to }}{% for e in form.date_to.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-4 d-flex align-items-end"><button class="btn btn-outline-secondary w-100">عرض</button></div>
+</form>
+<p class="text-secondary small">تشمل الأرقام ما يحق لك رؤيته فقط. «المحصّل» دفعات فعلية غير ملغاة؛ والأتعاب المتفق عليها ليست إيراداً قبل دفعها.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="panel"><div class="text-secondary small">أتعاب متفق عليها (اتفاقات الفترة)</div><div class="h5 mb-0">{{ report.agreed|money_html }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel"><div class="text-secondary small">المحصّل في الفترة</div><div class="h5 mb-0">{{ report.collected|money_html }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel"><div class="text-secondary small">المصاريف في الفترة</div><div class="h5 mb-0">{{ report.expenses|money_html }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel"><div class="text-secondary small">صافي الفترة</div><div class="h5 mb-0">{{ report.net|money_html }}</div></div></div>
+  <div class="col-12"><div class="panel"><div class="text-secondary small">إجمالي المتبقي على كل الاتفاقات حالياً (الديون المستحقة)</div><div class="h5 mb-0">{{ report.remaining_all|money_html }}</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel h-100"><h2 class="h6">حسب الشهر</h2><table class="table table-sm mb-0"><thead><tr><th>الشهر</th><th>المحصّل</th><th>المصاريف</th><th>الصافي</th></tr></thead><tbody>
+    {% for r in report.by_month %}<tr><td>{{ r.month|date:"Y/m" }}</td><td>{{ r.collected|money_html }}</td><td>{{ r.expenses|money_html }}</td><td>{{ r.net|money_html }}</td></tr>{% empty %}<tr><td colspan="4" class="text-secondary">لا بيانات.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2 class="h6">حسب الموكل</h2><table class="table table-sm mb-0"><tbody>
+    {% for r in report.by_client %}<tr><td>{% if r.agreement__client__org_name %}{{ r.agreement__client__org_name }}{% else %}{{ r.agreement__client__first_name }} {{ r.agreement__client__last_name }}{% endif %}</td><td>{{ r.total|money_html }}</td></tr>{% empty %}<tr><td class="text-secondary">لا بيانات.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2 class="h6">حسب الملف</h2><table class="table table-sm mb-0"><tbody>
+    {% for r in report.by_file %}<tr><td>{{ r.agreement__case_file__number }}</td><td>{{ r.total|money_html }}</td></tr>{% empty %}<tr><td class="text-secondary">لا بيانات.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2 class="h6">الديون المستحقة (الأكبر أولاً)</h2><table class="table table-sm mb-0"><tbody>
+    {% for a in report.debts %}<tr><td><a href="{% url 'finance:agreement' a.pk %}">{{ a.case_file.number }}</a> — {{ a.client.display_name }}</td><td>{{ a.remaining_total|money_html }}</td></tr>{% empty %}<tr><td class="text-secondary">لا ديون.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-12"><div class="panel"><h2 class="h6 text-danger">مدفوعات متأخرة عن تاريخ الاستحقاق</h2><table class="table table-sm mb-0"><tbody>
+    {% for a in report.late %}<tr><td><a href="{% url 'finance:agreement' a.pk %}">{{ a.case_file.number }}</a> — {{ a.client.display_name }}</td><td>استحقاق {{ a.due_on|date:"d/m/Y" }}</td><td>{{ a.remaining_total|money_html }}</td></tr>{% empty %}<tr><td class="text-secondary">لا متأخرات.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

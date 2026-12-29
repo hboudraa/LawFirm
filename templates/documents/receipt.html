@@ -1,0 +1,24 @@
+{% extends "print/base.html" %}
+{% block title %}{% if is_return %}وصل إرجاع وثيقة{% else %}وصل استلام وثيقة{% endif %} {{ movement.receipt_number }}{% endblock %}
+{% block back_url %}{% url 'documents:detail' document.pk %}{% endblock %}
+{% block body %}
+<div class="receipt">
+  <div class="head">
+    <div><span class="office">{{ office.name }}</span><small>{{ office.address }}{% if office.phone_1 %}<br>{{ office.phone_1 }}{% endif %}{% if office.phone_2 %} — {{ office.phone_2 }}{% endif %}{% if office.email %}<br>{{ office.email }}{% endif %}{% if office.tax_id %}<br>الرقم الجبائي: {{ office.tax_id }}{% endif %}</small></div>
+    <div style="text-align:left">{% if logo_src %}<img src="{{ logo_src }}" alt="">{% endif %}<small>{% if lawyer.full_name %}الأستاذ(ة) {{ lawyer.full_name }}{% endif %}{% if lawyer.bar_council %}<br>{{ lawyer.bar_council }}{% endif %}</small></div>
+  </div>
+  <h1>{% if is_return %}وصل إرجاع وثيقة{% else %}وصل استلام وثيقة{% endif %}</h1>
+  <table class="rows">
+    <tr><td>رقم الوصل</td><td><strong>{{ movement.receipt_number }}</strong></td></tr>
+    <tr><td>التاريخ</td><td>{{ movement.movement_date|date:"d/m/Y" }}</td></tr>
+    <tr><td>الموكل</td><td>{{ document.client.display_name }} ({{ document.client.number }})</td></tr>
+    <tr><td>رقم الملف</td><td>{{ document.case_file.number }}</td></tr>
+    <tr><td>الوثيقة</td><td>{{ document.name }}{% if document.document_type %} — {{ document.document_type }}{% endif %}</td></tr>
+    <tr><td>الطبيعة</td><td><strong>{{ document.get_nature_display }}</strong></td></tr>
+    {% if movement.notes %}<tr><td>ملاحظات</td><td>{{ movement.notes }}</td></tr>{% endif %}
+  </table>
+  <p style="margin-top:1.2rem">{% if is_return %}أُعيدت الوثيقة المذكورة أعلاه إلى صاحبها، ويقرّ المستلم بتسلّمها.{% else %}استُلمت الوثيقة المذكورة أعلاه من الموكل لدى المكتب.{% endif %}</p>
+  <div class="sign"><div>{% if is_return %}توقيع المستلم (الموكل){% else %}توقيع الموكل{% endif %}</div><div>توقيع وختم المحامي<br><small>سجّله: {{ movement.recorded_by|default:"—" }}</small></div></div>
+  {% if office.footer_text %}<div class="foot">{{ office.footer_text }}</div>{% endif %}
+</div>
+{% endblock %}

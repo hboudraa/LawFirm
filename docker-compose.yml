@@ -1,0 +1,67 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: anie-law-web:latest
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BACKUP_DIR: /app/backups
+      BACKUP_COPY_DIR: /mnt/backup_copy
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - private_media:/app/media_private
+      - static_files:/app/staticfiles
+      - backups:/app/backups
+      # النسخة الثانية خارج الخادم: قرص خارجي أو مجلد شبكة (عدّل BACKUP_HOST_COPY_DIR في .env)
+      - ${BACKUP_HOST_COPY_DIR:-./backup_copy}:/mnt/backup_copy
+
+  backup_scheduler:
+    image: anie-law-web:latest
+    restart: unless-stopped
+    command: ["python", "manage.py", "backup_scheduler", "--at", "02:30"]
+    env_file: .env
+    environment:
+      BACKUP_DIR: /app/backups
+      BACKUP_COPY_DIR: /mnt/backup_copy
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_started
+    volumes:
+      - private_media:/app/media_private
+      - backups:/app/backups
+      - ${BACKUP_HOST_COPY_DIR:-./backup_copy}:/mnt/backup_copy
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+      - static_files:/app/staticfiles:ro
+
+volumes:
+  pgdata:
+  private_media:
+  static_files:
+  backups:

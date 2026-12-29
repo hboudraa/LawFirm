@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}بحث: {{ q }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">البحث الشامل</h1>
+<form class="mb-3" method="get"><div class="input-group"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="اكتب كلمتين على الأقل من الحروف" autofocus><button class="btn btn-primary">بحث</button></div>
+<div class="form-text">يتجاوز البحث اختلاف صور الحروف (أ/إ/ا، ة/ه، ى/ي) واللكنات الفرنسية، ويشمل ما يحق لك رؤيته فقط.</div></form>
+{% if too_short %}<div class="alert alert-info">اكتب حرفين على الأقل.</div>
+{% elif q and not sections %}<div class="panel text-secondary">لا نتائج مطابقة لـ «{{ q }}».</div>{% endif %}
+{% for s in sections %}
+<div class="panel mb-3"><h2 class="h6 mb-3">{{ s.label }} <span class="badge text-bg-light">{{ s.items|length }}</span></h2>
+  {% for i in s.items %}<a class="d-block mb-2 text-decoration-none" href="{{ i.url }}"><strong>{{ i.title }}</strong><div class="text-secondary small">{{ i.subtitle }}</div></a>{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

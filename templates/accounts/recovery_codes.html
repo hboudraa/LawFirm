@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}رموز الاسترداد{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 36rem">
+  <h1 class="h4 mb-3">رموز الاسترداد</h1>
+  <div class="alert alert-warning">احفظ هذه الرموز الآن في مكان آمن خارج الحاسوب (ورقة أو مدير كلمات مرور). <strong>لن تظهر مرة أخرى.</strong> كل رمز يُستعمل مرة واحدة إذا فقدت هاتفك.</div>
+  <div class="row g-2 mb-3" dir="ltr">{% for c in codes %}<div class="col-6"><code class="fs-6">{{ c }}</code></div>{% endfor %}</div>
+  <button type="button" class="btn btn-outline-secondary" data-print>طباعة</button>
+  <a class="btn btn-primary" href="{% url 'core:home' %}">تم، متابعة</a>
+</div>
+{% endblock %}

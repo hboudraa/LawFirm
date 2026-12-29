@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}الأرشيف{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">الأرشيف</h1>
+<form class="mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ q }}" placeholder="بحث سريع داخل الأرشيف"><button class="btn btn-outline-secondary">بحث</button></div>
+<div class="form-text">لا يُحذف شيء تلقائياً من الأرشيف. مدة الاحتفاظ وإتلاف الملفات قرار للمكتب وفق القواعد المهنية والقانونية المطبقة.</div></form>
+{% if sections.files is not None %}
+<div class="panel mb-3"><h2 class="h6 mb-3">ملفات مؤرشفة</h2>
+  {% for f in sections.files %}<div class="d-flex align-items-center mb-1"><a class="me-auto" href="{% url 'cases:detail' f.pk %}">{{ f.number }}</a>
+    {% if perms_app.cases_delete %}<form method="post" action="{% url 'cases:archive' f.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">استعادة</button></form>{% endif %}</div>{% empty %}<span class="text-secondary">لا ملفات مؤرشفة.</span>{% endfor %}
+</div>
+{% if not q %}<div class="panel mb-3"><h2 class="h6 mb-3">ملفات مغلقة لم تُؤرشف بعد</h2>
+  {% for f in sections.closed_files %}<div class="d-flex align-items-center mb-1"><a class="me-auto" href="{% url 'cases:detail' f.pk %}">{{ f.number }}</a>
+    {% if perms_app.cases_delete %}<form method="post" action="{% url 'cases:archive' f.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">أرشفة</button></form>{% endif %}</div>{% empty %}<span class="text-secondary">لا ملفات مغلقة بانتظار الأرشفة.</span>{% endfor %}
+</div>{% endif %}{% endif %}
+{% if sections.clients is not None %}
+<div class="panel mb-3"><h2 class="h6 mb-3">موكلون مؤرشفون</h2>
+  {% for c in sections.clients %}<div class="d-flex align-items-center mb-1"><a class="me-auto" href="{% url 'clients:detail' c.pk %}">{{ c.number }} — {{ c.display_name }}</a>
+    {% if perms_app.clients_delete %}<form method="post" action="{% url 'clients:archive' c.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">استعادة</button></form>{% endif %}</div>{% empty %}<span class="text-secondary">لا موكلين مؤرشفين.</span>{% endfor %}
+</div>
+{% if not q %}<div class="panel mb-3"><h2 class="h6 mb-3">موكلون بلا ملف مفتوح (غير نشطين)</h2>
+  {% for c in sections.inactive_clients %}<div class="d-flex align-items-center mb-1"><a class="me-auto" href="{% url 'clients:detail' c.pk %}">{{ c.number }} — {{ c.display_name }}</a>
+    {% if perms_app.clients_delete %}<form method="post" action="{% url 'clients:archive' c.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">أرشفة</button></form>{% endif %}</div>{% empty %}<span class="text-secondary">كل الموكلين لديهم ملفات مفتوحة.</span>{% endfor %}
+</div>{% endif %}{% endif %}
+{% if sections.documents is not None %}
+<div class="panel mb-3"><h2 class="h6 mb-3">وثائق مؤرشفة</h2>
+  {% for d in sections.documents %}<div class="d-flex align-items-center mb-1"><a class="me-auto" href="{% url 'documents:detail' d.pk %}">{{ d.name }} — {{ d.client.display_name }} ({{ d.case_file.number }})</a>
+    {% if perms_app.documents_delete %}<form method="post" action="{% url 'documents:archive' d.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">استعادة</button></form>{% endif %}</div>{% empty %}<span class="text-secondary">لا وثائق مؤرشفة.</span>{% endfor %}
+</div>{% endif %}
+{% if sections.tasks is not None %}
+<div class="panel mb-3"><h2 class="h6 mb-3">مهام مؤرشفة</h2>
+  {% for t in sections.tasks %}<div class="d-flex align-items-center mb-1"><span class="me-auto">{{ t.title }}</span>
+    {% if perms_app.tasks_delete %}<form method="post" action="{% url 'tasks:archive' t.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">استعادة</button></form>{% endif %}</div>{% empty %}<span class="text-secondary">لا مهام مؤرشفة.</span>{% endfor %}
+</div>{% endif %}
+{% endblock %}

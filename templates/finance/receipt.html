@@ -1,0 +1,26 @@
+{% extends "print/base.html" %}{% load money %}
+{% block title %}وصل استلام أتعاب {{ receipt.number }}{% endblock %}
+{% block back_url %}{% url 'finance:agreement' agreement.pk %}{% endblock %}
+{% block body %}
+<div class="receipt">
+  {% if reversal %}<div class="void">ملغى</div>{% endif %}
+  <div class="head">
+    <div><span class="office">{{ office.name }}</span><small>{{ office.address }}{% if office.phone_1 %}<br>{{ office.phone_1 }}{% endif %}{% if office.phone_2 %} — {{ office.phone_2 }}{% endif %}{% if office.email %}<br>{{ office.email }}{% endif %}{% if office.tax_id %}<br>الرقم الجبائي: {{ office.tax_id }}{% endif %}</small></div>
+    <div style="text-align:left">{% if logo_src %}<img src="{{ logo_src }}" alt="">{% endif %}<small>{% if lawyer.full_name %}الأستاذ(ة) {{ lawyer.full_name }}{% endif %}{% if lawyer.bar_council %}<br>{{ lawyer.bar_council }}{% endif %}</small></div>
+  </div>
+  <h1>وصل استلام أتعاب</h1>
+  <table class="rows">
+    <tr><td>رقم الوصل</td><td><strong>{{ receipt.number }}</strong></td></tr>
+    <tr><td>تاريخ الدفع</td><td>{{ payment.paid_on|date:"d/m/Y" }}</td></tr>
+    <tr><td>الموكل</td><td>{{ agreement.client.display_name }} ({{ agreement.client.number }})</td></tr>
+    <tr><td>رقم الملف</td><td>{{ agreement.case_file.number }}{% for c in legal_cases %}{% if c.case_number %} — القضية {{ c.case_number }}{% endif %}{% endfor %}</td></tr>
+    <tr><td>المبلغ بالأرقام</td><td><span class="amount">{{ payment.amount|money }}</span></td></tr>
+    <tr><td>المبلغ بالحروف</td><td><strong>{{ payment.amount|words }}</strong></td></tr>
+    <tr><td>سبب الدفع</td><td>أتعاب المحاماة — الملف {{ agreement.case_file.number }}</td></tr>
+    <tr><td>طريقة الدفع</td><td>{{ payment.method }}{% if payment.reference %} — {{ payment.reference }}{% endif %}</td></tr>
+  </table>
+  {% if reversal %}<p style="margin-top:1rem;color:#b00"><strong>هذه الدفعة ملغاة:</strong> {{ reversal.reason }} ({{ reversal.created_at|date:"d/m/Y" }})</p>{% endif %}
+  <div class="sign"><div>توقيع الموكل</div><div>توقيع وختم المحامي<br><small>سجّلها: {{ payment.recorded_by|default:"—" }}</small></div></div>
+  {% if office.footer_text %}<div class="foot">{{ office.footer_text }}</div>{% endif %}
+</div>
+{% endblock %}

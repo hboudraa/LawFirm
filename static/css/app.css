@@ -1,0 +1,102 @@
+/* الخط: Cairo محلي (لا اعتماد على CDN) */
+@font-face { font-family: "Cairo"; font-weight: 400; font-display: swap; src: url("../fonts/cairo-arabic-400-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Cairo"; font-weight: 600; font-display: swap; src: url("../fonts/cairo-arabic-600-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Cairo"; font-weight: 700; font-display: swap; src: url("../fonts/cairo-arabic-700-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Cairo"; font-weight: 400; font-display: swap; src: url("../fonts/cairo-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Cairo"; font-weight: 600; font-display: swap; src: url("../fonts/cairo-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Cairo"; font-weight: 700; font-display: swap; src: url("../fonts/cairo-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+
+:root {
+  --navy: #0f2a4a;
+  --navy-2: #173a63;
+  --gold: #b8923a;
+  --paper: #f4f6f9;
+  --ink: #1c2733;
+  --sidebar-w: 16rem;
+  --sidebar-w-collapsed: 4.25rem;
+  --bs-font-sans-serif: "Cairo", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --bs-body-font-family: var(--bs-font-sans-serif);
+  --bs-primary: var(--navy);
+  --bs-primary-rgb: 15, 42, 74;
+  --bs-link-color: var(--navy-2);
+}
+[data-bs-theme="dark"] {
+  --paper: #0d1623;
+  --ink: #e6ebf2;
+  --bs-body-bg: #0d1623;
+  --bs-body-color: #e6ebf2;
+  --bs-link-color: #d8b565;
+  --bs-primary: #d8b565;
+  --bs-primary-rgb: 216, 181, 101;
+}
+body { background: var(--paper); color: var(--ink); }
+
+.btn-primary {
+  --bs-btn-bg: var(--navy); --bs-btn-border-color: var(--navy);
+  --bs-btn-hover-bg: var(--navy-2); --bs-btn-hover-border-color: var(--navy-2);
+  --bs-btn-active-bg: var(--navy-2); --bs-btn-active-border-color: var(--navy-2);
+  --bs-btn-focus-shadow-rgb: 184, 146, 58;
+}
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-color: #0d1623; --bs-btn-bg: #d8b565; --bs-btn-border-color: #d8b565;
+  --bs-btn-hover-color: #0d1623; --bs-btn-hover-bg: #e6c97f; --bs-btn-hover-border-color: #e6c97f;
+}
+.form-control:focus, .btn:focus-visible, .nav-link:focus-visible {
+  border-color: var(--gold); box-shadow: 0 0 0 .2rem rgba(184, 146, 58, .35);
+}
+
+/* الهيكل: شريط جانبي + محتوى */
+.app-shell { display: flex; min-height: 100vh; }
+.app-sidebar {
+  width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
+  background: var(--navy); color: #dbe4f0;
+  display: flex; flex-direction: column;
+  transition: width .15s ease, flex-basis .15s ease;
+}
+.app-shell.is-collapsed .app-sidebar { width: var(--sidebar-w-collapsed); flex-basis: var(--sidebar-w-collapsed); }
+.brand { padding: 1.1rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, .1); line-height: 1.25; min-height: 4.5rem; }
+.brand strong { display: block; font-size: 1.05rem; color: #fff; letter-spacing: .02em; }
+.brand span { font-size: .8rem; color: #aebfd6; }
+.brand .rule { display: block; width: 2.2rem; height: 2px; background: var(--gold); margin-top: .5rem; }
+.app-shell.is-collapsed .brand strong,
+.app-shell.is-collapsed .brand span,
+.app-shell.is-collapsed .side-label { display: none; }
+.side-nav { padding: .75rem .5rem; flex: 1; }
+.side-nav .nav-link {
+  color: #cfdaea; border-radius: .4rem; padding: .6rem .8rem; display: flex; align-items: center; gap: .7rem;
+}
+.side-nav .nav-link:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.side-nav .nav-link.active { background: rgba(184, 146, 58, .2); color: #fff; box-shadow: inset -3px 0 0 var(--gold); }
+.app-shell.is-collapsed .side-nav .nav-link { justify-content: center; }
+
+.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color);
+  padding: .6rem 1.25rem; display: flex; align-items: center; gap: .75rem;
+}
+.topbar .spacer { flex: 1; }
+.content { padding: 1.5rem; flex: 1; }
+.panel {
+  background: var(--bs-body-bg); border: 1px solid var(--bs-border-color);
+  border-radius: .5rem; padding: 1.5rem;
+}
+
+/* تسجيل الدخول */
+.login-wrap { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.login-side { background: var(--navy); color: #fff; padding: 3rem; display: flex; flex-direction: column; justify-content: flex-end; }
+.login-side h1 { font-size: 2rem; font-weight: 700; margin: 0 0 .25rem; letter-spacing: .02em; }
+.login-side p { color: #b6c6dc; margin: 0; }
+.login-side .rule { width: 3rem; height: 3px; background: var(--gold); margin: 1rem 0 0; }
+.login-form-area { display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.login-card { width: 100%; max-width: 24rem; }
+@media (max-width: 768px) {
+  .login-wrap { grid-template-columns: 1fr; }
+  .login-side { padding: 1.5rem; justify-content: flex-start; }
+  .app-sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 1040; transform: translateX(100%); }
+  .app-shell.mobile-open .app-sidebar { transform: none; width: var(--sidebar-w); }
+  .app-shell.is-collapsed .brand strong, .app-shell.is-collapsed .brand span, .app-shell.is-collapsed .side-label { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }
+@media print { .app-sidebar, .topbar { display: none !important; } .content { padding: 0; } }
+.brand-logo { max-height: 3rem; max-width: 100%; display: block; margin-bottom: .5rem; }
+.app-shell.is-collapsed .brand-logo { max-height: 2rem; }

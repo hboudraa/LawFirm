@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}التحقق بخطوتين{% endblock %}
+{% block body %}
+<div class="login-wrap">
+  <section class="login-side"><h1>{{ office_name }}</h1><p>{{ office_subtitle }}</p><i class="rule"></i></section>
+  <section class="login-form-area"><div class="login-card">
+    <h2 class="h4 mb-2">التحقق بخطوتين</h2>
+    <p class="text-secondary">أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+      <div class="mb-3">{{ form.code }}{% for e in form.code.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      <button class="btn btn-primary w-100">تأكيد</button>
+    </form>
+    <a class="d-block mt-3 small" href="{% url 'accounts:login' %}">رجوع لتسجيل الدخول</a>
+  </div></section>
+</div>
+{% endblock %}

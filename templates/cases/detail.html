@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}الملف {{ object.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">الملف {{ object.number }}
+    {% if object.is_confidential %}<span class="badge text-bg-warning">سري</span>{% endif %}
+    {% if object.is_archived %}<span class="badge text-bg-secondary">مؤرشف</span>{% endif %}</h1>
+  {% include "reports/_buttons.html" with slug="case-file-card" pk=object.pk can_print=perms_app.cases_print can_export=perms_app.cases_export %}
+  {% if perms_app.cases_change %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'cases:edit' object.pk %}">تعديل</a>{% endif %}
+  {% if perms_app.cases_delete %}<form method="post" action="{% url 'cases:archive' object.pk %}">{% csrf_token %}
+    <button class="btn btn-outline-{% if object.is_archived %}success{% else %}danger{% endif %} btn-sm">{% if object.is_archived %}استعادة{% else %}أرشفة{% endif %}</button></form>{% endif %}
+</div>
+<div class="panel mb-3">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">الحالة</dt><dd class="col-sm-9">{{ object.get_status_display }} — فُتح في {{ object.opened_on|date:"d/m/Y" }}</dd>
+    <dt class="col-sm-3">الموكلون</dt><dd class="col-sm-9">{% for c in object.clients.all %}{% if perms_app.clients_view %}<a href="{% url 'clients:detail' c.pk %}">{{ c.display_name }}</a>{% else %}{{ c.display_name }}{% endif %}{% if not forloop.last %}، {% endif %}{% endfor %}</dd>
+    <dt class="col-sm-3">المحامي المسؤول</dt><dd class="col-sm-9">{{ object.lead_lawyer|default:"—" }}</dd>
+    <dt class="col-sm-3">المساعد</dt><dd class="col-sm-9">{{ object.assistant|default:"—" }}</dd>
+    <dt class="col-sm-3">ملاحظات</dt><dd class="col-sm-9">{{ object.notes|default:"—"|linebreaksbr }}</dd>
+  </dl>
+</div>
+{% if perms_app.finance_view %}
+<div class="panel mb-3">
+  <div class="d-flex align-items-center mb-2"><h2 class="h6 mb-0 me-auto">الأتعاب</h2>
+    {% if perms_app.finance_add %}<a class="btn btn-sm btn-outline-primary" href="{% url 'finance:agreement_create' object.pk %}">اتفاق أتعاب</a>{% endif %}</div>
+  {% for a in fee_agreements %}<a class="d-block mb-1" href="{% url 'finance:agreement' a.pk %}">{{ a.client.display_name }} — المتفق عليه {{ a.agreed_amount|money_html }} — المتبقي {{ a.remaining_total|money_html }}</a>{% empty %}<span class="text-secondary">لا اتفاقات.</span>{% endfor %}
+</div>
+{% endif %}
+{% if perms_app.documents_view %}
+<div class="panel mb-3">
+  <div class="d-flex align-items-center mb-2"><h2 class="h6 mb-0 me-auto">الوثائق</h2>
+    {% if perms_app.documents_add %}<a class="btn btn-sm btn-outline-primary" href="{% url 'documents:create' object.pk %}">استلام وثيقة</a>{% endif %}</div>
+  {% for d in documents %}<a class="d-block mb-1" href="{% url 'documents:detail' d.pk %}">{{ d.name }} — {{ d.get_nature_display }} — {{ d.get_status_display }}</a>{% empty %}<span class="text-secondary">لا وثائق.</span>{% endfor %}
+</div>
+{% endif %}
+<div class="d-flex align-items-center mb-2"><h2 class="h5 mb-0 me-auto">القضايا</h2>
+  {% if perms_app.cases_add %}<a class="btn btn-primary btn-sm" href="{% url 'cases:legalcase_create' object.pk %}">قضية جديدة</a>{% endif %}</div>
+{% for c in legal_cases %}
+<div class="panel mb-3">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <strong class="me-auto"><a href="{% url 'cases:legalcase_detail' c.pk %}">{{ c.case_number|default:"بدون رقم" }} — {{ c.subject }}</a></strong>
+    <span class="badge text-bg-light">{{ c.stage }}</span>
+    {% if perms_app.cases_change %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'cases:legalcase_edit' c.pk %}">تعديل</a>{% endif %}
+    {% if perms_app.cases_delete %}<form method="post" action="{% url 'cases:legalcase_archive' c.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">أرشفة</button></form>{% endif %}
+  </div>
+  <div class="text-secondary small mb-2">{{ c.court }} — {{ c.case_type }}{% if c.first_hearing_date %} — أول جلسة {{ c.first_hearing_date|date:"d/m/Y" }}{% endif %}</div>
+  {% if c.missing_side %}<div class="alert alert-warning py-1 small">يلزم تسجيل طرف موكِّل وخصم واحد على الأقل.</div>{% endif %}
+  <table class="table table-sm mb-2">
+    <thead><tr><th>الاسم</th><th>الطبيعة</th><th>الصفة</th><th></th></tr></thead>
+    <tbody>
+    {% for p in c.parties.all %}{% if not p.is_archived %}
+      <tr><td>{{ p.name }}{% if p.is_detained %} <span class="badge text-bg-danger">موقوف</span>{% endif %}</td>
+        <td>{{ p.get_side_display }}</td><td>{{ p.get_capacity_display }}</td>
+        <td class="text-end">
+          {% if perms_app.cases_change %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'cases:party_edit' p.pk %}">تعديل</a>{% endif %}
+          {% if perms_app.cases_delete %}<form class="d-inline" method="post" action="{% url 'cases:party_archive' p.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">أرشفة</button></form>{% endif %}
+        </td></tr>
+    {% endif %}{% empty %}<tr><td colspan="4" class="text-secondary">لا أطراف بعد.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if perms_app.cases_add %}<a class="btn btn-sm btn-outline-primary" href="{% url 'cases:party_create' c.pk %}">إضافة طرف</a>{% endif %}
+</div>
+{% empty %}<p class="text-secondary">لا توجد قضايا في هذا الملف بعد.</p>{% endfor %}
+{% endblock %}

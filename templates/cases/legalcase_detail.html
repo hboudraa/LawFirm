@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}القضية {{ object.case_number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">{{ object.case_number|default:"بدون رقم" }} — {{ object.subject }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'cases:detail' object.case_file_id %}">الملف {{ object.case_file.number }}</a>
+  {% include "reports/_buttons.html" with slug="case-tracking" pk=object.pk can_print=perms_app.cases_print can_export=perms_app.cases_export %}
+  {% if perms_app.cases_change %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'cases:legalcase_edit' object.pk %}">تعديل</a>{% endif %}
+</div>
+<div class="panel mb-3">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">الجهة القضائية</dt><dd class="col-sm-9">{{ object.court }}</dd>
+    <dt class="col-sm-3">النوع والمرحلة</dt><dd class="col-sm-9">{{ object.case_type }} — {{ object.stage }}</dd>
+    <dt class="col-sm-3">تاريخ أول جلسة</dt><dd class="col-sm-9">{{ object.first_hearing_date|date:"d/m/Y"|default:"—" }}</dd>
+    {% if can_view_hearings %}
+    <dt class="col-sm-3">الجلسة المقبلة</dt>
+    <dd class="col-sm-9">{% if next_hearing %}{{ next_hearing.hearing_date|date:"d/m/Y" }} — بعد {{ next_hearing.days_remaining }} يوماً{% else %}لا توجد جلسة مقبلة{% endif %}</dd>
+    {% endif %}
+  </dl>
+</div>
+
+<div class="panel mb-3">
+  <div class="d-flex align-items-center mb-2"><h2 class="h6 mb-0 me-auto">الأطراف</h2>
+    {% if perms_app.cases_add %}<a class="btn btn-sm btn-outline-primary" href="{% url 'cases:party_create' object.pk %}">إضافة طرف</a>{% endif %}</div>
+  <table class="table table-sm mb-0"><tbody>
+  {% for p in parties %}<tr><td>{{ p.name }}{% if p.is_detained %} <span class="badge text-bg-danger">موقوف</span>{% endif %}</td><td>{{ p.get_side_display }}</td><td>{{ p.get_capacity_display }}</td>
+    <td class="text-end">
+      {% if perms_app.cases_change %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'cases:party_edit' p.pk %}">تعديل</a>{% endif %}
+      {% if perms_app.cases_delete %}<form class="d-inline" method="post" action="{% url 'cases:party_archive' p.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">أرشفة</button></form>{% endif %}
+    </td></tr>
+  {% empty %}<tr><td class="text-secondary">لا أطراف.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+
+{% if can_view_hearings %}
+<div class="panel mb-3">
+  <div class="d-flex align-items-center mb-2"><h2 class="h6 mb-0 me-auto">الجلسات</h2>
+    {% if perms_app.hearings_add %}<a class="btn btn-sm btn-outline-primary" href="{% url 'hearings:create' object.pk %}">جلسة جديدة</a>{% endif %}</div>
+  <table class="table table-sm mb-0"><tbody>
+  {% for h in hearings %}<tr>
+    <td>{{ h.hearing_date|date:"d/m/Y" }}{% if h.hearing_time %} {{ h.hearing_time|time:"H:i" }}{% endif %}</td>
+    <td>{{ h.hearing_type|default:"" }}</td>
+    <td>{% if h.is_postponed %}مؤجلة إلى {{ h.next_hearing_date|date:"d/m/Y" }}{% elif h.outcome %}{{ h.outcome|truncatechars:60 }}{% elif h.needs_outcome %}<span class="text-danger">بلا نتيجة</span>{% else %}قادمة{% endif %}</td>
+    <td class="text-end">{% if perms_app.hearings_change %}<a href="{% url 'hearings:edit' h.pk %}">تعديل</a>{% endif %}</td></tr>
+  {% empty %}<tr><td class="text-secondary">لا جلسات.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endif %}
+
+<div class="panel mb-3">
+  <div class="d-flex align-items-center mb-2"><h2 class="h6 mb-0 me-auto">الأحكام والقرارات</h2>
+    {% if perms_app.cases_change %}<a class="btn btn-sm btn-outline-primary" href="{% url 'cases:judgment_create' object.pk %}">تسجيل حكم</a>{% endif %}</div>
+  {% for j in judgments %}
+    <div class="border-top pt-2 mt-2">
+      <strong>{{ j.judgment_date|date:"d/m/Y" }}</strong> — فهرس {{ j.index_number|default:"—" }}
+      <span class="badge text-bg-{% if j.is_delivered %}success{% else %}secondary{% endif %}">{% if j.is_delivered %}سُلّم{% else %}لم يُسلَّم{% endif %}</span>
+      <span class="badge text-bg-{% if j.executory_copy_delivered %}success{% else %}secondary{% endif %}">{% if j.executory_copy_delivered %}النسخة التنفيذية سُلّمت{% else %}النسخة التنفيذية لم تُسلَّم{% endif %}</span>
+      {% if j.ruling_text %}<p class="mb-1 mt-1">{{ j.ruling_text|linebreaksbr }}</p>{% endif %}
+      {% if j.file %}<a href="{% url 'cases:judgment_file' j.pk %}">تنزيل النسخة</a>{% endif %}
+      {% if perms_app.cases_change %}<a class="ms-2" href="{% url 'cases:judgment_edit' j.pk %}">تعديل</a>{% endif %}
+    </div>
+  {% empty %}<p class="text-secondary mb-0">لا أحكام مسجلة.</p>{% endfor %}
+</div>
+
+<div class="panel">
+  <div class="d-flex align-items-center mb-3"><h2 class="h6 mb-0 me-auto">تتبع القضية (السجل الزمني)</h2>
+    {% if perms_app.cases_change %}<a class="btn btn-sm btn-outline-primary" href="{% url 'cases:event_create' object.pk %}">إضافة إجراء</a>{% endif %}</div>
+  <ul class="list-unstyled mb-0">
+  {% for e in events %}
+    <li class="border-start border-3 ps-3 mb-3" style="border-color: var(--gold) !important">
+      <div><strong>{{ e.get_kind_display }}</strong> <span class="text-secondary small">{{ e.event_date|date:"d/m/Y" }}</span></div>
+      {% if e.reason %}<div>{{ e.reason }}</div>{% endif %}
+      {% if e.details %}<div class="text-secondary small">{{ e.details|linebreaksbr }}</div>{% endif %}
+      <div class="text-secondary small">سجّله {{ e.recorded_by|default:"—" }} في {{ e.created_at|date:"d/m/Y H:i" }}</div>
+    </li>
+  {% empty %}<li class="text-secondary">لا أحداث مسجلة.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

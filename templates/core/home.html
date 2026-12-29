@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}الرئيسية{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">مرحباً {{ request.user }}</h1>
+{% if stats %}
+<div class="row g-3 mb-4">
+  {% for label, value in stats %}
+  <div class="col-6 col-lg-3"><div class="panel"><div class="text-secondary small">{{ label }}</div><div class="h3 mb-0">{{ value }}</div></div></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if charts %}
+<div class="row g-3 mb-4">
+  {% if charts.cases_monthly %}<div class="col-lg-6"><div class="panel"><h2 class="h6">القضايا الجديدة شهرياً</h2><div style="height:220px"><canvas id="chart-cases-monthly"></canvas></div></div></div>{% endif %}
+  {% if charts.cases_by_type %}<div class="col-lg-3"><div class="panel"><h2 class="h6">القضايا حسب النوع</h2><div style="height:220px"><canvas id="chart-cases-type"></canvas></div></div></div>{% endif %}
+  {% if charts.cases_by_stage %}<div class="col-lg-3"><div class="panel"><h2 class="h6">القضايا حسب المرحلة</h2><div style="height:220px"><canvas id="chart-cases-stage"></canvas></div></div></div>{% endif %}
+  {% if charts.income_monthly %}<div class="col-lg-8"><div class="panel"><h2 class="h6">المداخيل والمصاريف شهرياً (د.ج)</h2><div style="height:240px"><canvas id="chart-income"></canvas></div></div></div>{% endif %}
+  {% if charts.paid_vs_remaining %}<div class="col-lg-4"><div class="panel"><h2 class="h6">المحصّل مقابل المتبقي</h2><div style="height:240px"><canvas id="chart-paid"></canvas></div></div></div>{% endif %}
+</div>
+{{ charts|json_script:"charts-data" }}
+{% endif %}
+{% if alerts %}
+<div class="row g-3">
+  {% if perms_app.hearings_view %}
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2 class="h6 mb-3">جلسات اليوم <span class="badge text-bg-primary">{{ alerts.today|length }}</span></h2>
+    {% for h in alerts.today %}<a class="d-block mb-1" href="{% url 'cases:legalcase_detail' h.legal_case_id %}">{{ h.legal_case.case_file.number }} — {{ h.court }}{% if h.hearing_time %} — {{ h.hearing_time|time:"H:i" }}{% endif %}</a>{% empty %}<span class="text-secondary">لا جلسات اليوم.</span>{% endfor %}
+  </div></div>
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2 class="h6 mb-3">جلسات الغد <span class="badge text-bg-primary">{{ alerts.tomorrow|length }}</span></h2>
+    {% for h in alerts.tomorrow %}<a class="d-block mb-1" href="{% url 'cases:legalcase_detail' h.legal_case_id %}">{{ h.legal_case.case_file.number }} — {{ h.court }}</a>{% empty %}<span class="text-secondary">لا جلسات غداً.</span>{% endfor %}
+  </div></div>
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2 class="h6 mb-3">الجلسات خلال الأيام القادمة <span class="badge text-bg-primary">{{ alerts.week|length }}</span></h2>
+    {% for h in alerts.week %}<a class="d-block mb-1" href="{% url 'cases:legalcase_detail' h.legal_case_id %}">{{ h.hearing_date|date:"d/m" }} — {{ h.legal_case.case_file.number }} ({{ h.days_remaining }} يوم)</a>{% empty %}<span class="text-secondary">لا شيء.</span>{% endfor %}
+  </div></div>
+  <div class="col-lg-6"><div class="panel h-100 border-danger-subtle">
+    <h2 class="h6 mb-3 text-danger">جلسات متأخرة بلا نتيجة <span class="badge text-bg-danger">{{ alerts.late|length }}</span></h2>
+    {% for h in alerts.late %}<a class="d-block mb-1" href="{% url 'hearings:edit' h.pk %}">{{ h.hearing_date|date:"d/m/Y" }} — {{ h.legal_case.case_file.number }}</a>{% empty %}<span class="text-secondary">لا جلسات متأخرة.</span>{% endfor %}
+  </div></div>
+  {% endif %}
+  {% if perms_app.cases_view %}
+  <div class="col-12"><div class="panel">
+    <h2 class="h6 mb-3">قضايا لم تُحدَّث منذ مدة <span class="badge text-bg-warning">{{ alerts.stale|length }}</span></h2>
+    {% for c in alerts.stale|slice:":10" %}<a class="d-block mb-1" href="{% url 'cases:legalcase_detail' c.pk %}">{{ c.case_file.number }} — {{ c.case_number|default:"بدون رقم" }} (منذ {{ c.days_idle }} يوماً)</a>{% empty %}<span class="text-secondary">كل القضايا محدّثة.</span>{% endfor %}
+  </div></div>
+  {% endif %}
+</div>
+{% endif %}
+{% if perms_app.tasks_view %}
+<div class="panel mt-3"><h2 class="h6 mb-3">مهامي <span class="badge text-bg-primary">{{ my_tasks|length }}</span>
+  {% if overdue_tasks_count %}<span class="badge text-bg-danger">{{ overdue_tasks_count }} متأخرة في المكتب</span>{% endif %}</h2>
+  {% for t in my_tasks %}<div class="mb-1"><a href="{% url 'tasks:edit' t.pk %}">{{ t.title }}</a> <span class="text-secondary small">{% if t.due_date %}— {{ t.due_date|date:"d/m/Y" }}{% endif %}</span>{% if t.is_overdue %} <span class="badge text-bg-danger">متأخرة</span>{% endif %}</div>{% empty %}<span class="text-secondary">لا مهام مفتوحة لك.</span>{% endfor %}
+  <a class="d-block mt-2" href="{% url 'tasks:list' %}?mine=1">كل مهامي</a>
+</div>
+{% endif %}
+{% if perms_app.documents_view %}
+<div class="panel mt-3"><h2 class="h6 mb-3">وثائق متأخرة الإرجاع <span class="badge text-bg-danger">{{ overdue_documents|length }}</span></h2>
+  {% for d in overdue_documents %}<a class="d-block mb-1" href="{% url 'documents:detail' d.pk %}">{{ d.name }} — {{ d.client.display_name }} ({{ d.case_file.number }}){% if d.is_original %} <span class="badge text-bg-warning">أصلية</span>{% endif %}</a>{% empty %}<span class="text-secondary">لا وثائق متأخرة.</span>{% endfor %}
+</div>
+{% endif %}
+{% if not alerts and not stats and not perms_app.documents_view %}
+<div class="panel"><p class="text-secondary mb-0">تظهر الوحدات المتاحة لك في القائمة الجانبية.</p></div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}{% if charts %}<script src="{% static 'vendor/chart.umd.js' %}"></script><script src="{% static 'js/dashboard.js' %}"></script>{% endif %}{% endblock %}

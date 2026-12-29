@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}المصاريف{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3"><h1 class="h4 mb-0 me-auto">المصاريف</h1>
+  {% if perms_app.expenses_add %}<a class="btn btn-primary btn-sm" href="{% url 'finance:expense_create' %}">مصروف جديد</a>{% endif %}</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="بيان أو رقم ملف"></div>
+  <div class="col-md-3"><select class="form-select" name="category"><option value="">كل الأنواع</option>{% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="from" value="{{ request.GET.from }}"></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="to" value="{{ request.GET.to }}"></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100">تصفية</button></div>
+</form>
+<div class="panel mb-3"><span class="text-secondary">مجموع المصاريف في هذه القائمة (دون الملغاة): </span><strong>{{ total|money_html }}</strong></div>
+<div class="panel p-0 table-responsive"><table class="table mb-0 align-middle">
+<thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>الملف</th><th>المبلغ</th><th></th></tr></thead><tbody>
+{% for e in object_list %}<tr {% if e.is_voided %}class="text-decoration-line-through text-secondary"{% endif %}>
+  <td>{{ e.expense_date|date:"d/m/Y" }}</td><td>{{ e.category }}</td><td>{{ e.description }}</td><td>{{ e.case_file.number|default:"المكتب" }}</td><td>{{ e.amount|money_html }}</td>
+  <td class="text-end text-decoration-none">{% if e.is_voided %}<span class="badge text-bg-danger">ملغى: {{ e.void_reason }}</span>{% elif perms_app.expenses_delete %}<a class="btn btn-sm btn-outline-danger" href="{% url 'finance:expense_void' e.pk %}">إلغاء</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-center text-secondary py-4">لا مصاريف.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

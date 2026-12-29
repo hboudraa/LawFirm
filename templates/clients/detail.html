@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}{{ object.display_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">{{ object.display_name }} <small class="text-secondary">{{ object.number }}</small>
+    {% if object.is_archived %}<span class="badge text-bg-secondary">مؤرشف</span>{% endif %}</h1>
+  {% include "reports/_buttons.html" with slug="client-card" pk=object.pk can_print=perms_app.clients_print can_export=perms_app.clients_export %}
+  {% if perms_app.finance_view %}{% include "reports/_buttons.html" with slug="client-statement" pk=object.pk can_print=perms_app.finance_print can_export=perms_app.finance_export %}{% endif %}
+  {% if perms_app.clients_change %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'clients:edit' object.pk %}">تعديل</a>{% endif %}
+  {% if perms_app.clients_delete %}
+  <form method="post" action="{% url 'clients:archive' object.pk %}">{% csrf_token %}
+    <button class="btn btn-outline-{% if object.is_archived %}success{% else %}danger{% endif %} btn-sm">{% if object.is_archived %}استرجاع{% else %}أرشفة{% endif %}</button>
+  </form>{% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel">
+    <h2 class="h6 mb-3">المعلومات</h2>
+    <dl class="row mb-0">
+      <dt class="col-sm-4">النوع</dt><dd class="col-sm-8">{{ object.get_client_type_display }}</dd>
+      {% if object.is_organization %}
+        <dt class="col-sm-4">الشكل القانوني</dt><dd class="col-sm-8">{{ object.legal_form|default:"—" }}</dd>
+        <dt class="col-sm-4">السجل التجاري</dt><dd class="col-sm-8">{{ object.commercial_register|default:"—" }}</dd>
+        <dt class="col-sm-4">الرقم الجبائي</dt><dd class="col-sm-8">{{ object.tax_id|default:"—" }}</dd>
+        <dt class="col-sm-4">المقر الاجتماعي</dt><dd class="col-sm-8">{{ object.head_office|default:"—" }}</dd>
+        <dt class="col-sm-4">الممثل القانوني</dt><dd class="col-sm-8">{{ object.legal_representative|default:"—" }}</dd>
+      {% else %}
+        <dt class="col-sm-4">تاريخ ومكان الميلاد</dt><dd class="col-sm-8">{{ object.birth_date|date:"d/m/Y"|default:"—" }} — {{ object.birth_place|default:"—" }}</dd>
+        <dt class="col-sm-4">الأب</dt><dd class="col-sm-8">{{ object.father_name|default:"—" }}</dd>
+        <dt class="col-sm-4">الأم</dt><dd class="col-sm-8">{{ object.mother_name|default:"—" }}</dd>
+        <dt class="col-sm-4">وثيقة الهوية</dt><dd class="col-sm-8">{{ object.get_id_doc_type_display|default:"—" }} {{ object.id_doc_number }}</dd>
+      {% endif %}
+      <dt class="col-sm-4">العنوان</dt><dd class="col-sm-8">{{ object.full_address|default:"—" }}</dd>
+      <dt class="col-sm-4">الهاتف</dt><dd class="col-sm-8" dir="ltr" style="text-align:right">{{ object.phones|join:" — "|default:"—" }}</dd>
+      <dt class="col-sm-4">البريد</dt><dd class="col-sm-8">{{ object.email|default:"—" }}</dd>
+      <dt class="col-sm-4">ملاحظات</dt><dd class="col-sm-8">{{ object.notes|default:"—"|linebreaksbr }}</dd>
+    </dl>
+  </div></div>
+  <div class="col-lg-5"><div class="panel">
+    <h2 class="h6 mb-3">الملفات المرتبطة</h2>
+    {% for f in case_files %}
+      <a class="d-block mb-1" href="{% url 'cases:detail' f.pk %}">{{ f.number }}</a>
+    {% empty %}<p class="text-secondary mb-0">لا توجد ملفات.</p>{% endfor %}
+    {% if client_agreements %}<h2 class="h6 mt-4 mb-2">الأتعاب والمدفوعات</h2>
+      {% for a in client_agreements %}<a class="d-block mb-1" href="{% url 'finance:agreement' a.pk %}">{{ a.case_file.number }} — متفق {{ a.agreed_amount|money_html }} / محصّل {{ a.paid_total|money_html }}</a>{% endfor %}{% endif %}
+    {% if documents_of_client %}<h2 class="h6 mt-4 mb-2">الوثائق</h2>
+      {% for d in documents_of_client %}<a class="d-block mb-1" href="{% url 'documents:detail' d.pk %}">{{ d.name }} — {{ d.get_status_display }}</a>{% endfor %}{% endif %}
+  </div></div>
+</div>
+{% endblock %}

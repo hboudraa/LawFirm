@@ -1,0 +1,24 @@
+@font-face { font-family: "CairoLat"; font-weight: 400; src: url("../fonts/cairo-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "CairoLat"; font-weight: 700; src: url("../fonts/cairo-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "CairoAr"; font-weight: 400; src: url("../fonts/cairo-arabic-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "CairoAr"; font-weight: 700; src: url("../fonts/cairo-arabic-700-normal.woff2") format("woff2"); }
+@page { size: A4; margin: 1.5cm; }
+body { font-family: "CairoLat", "CairoAr", Tahoma, sans-serif; font-size: 11pt; color: #111; background: #eef1f6; margin: 0; direction: rtl; }
+.toolbar { max-width: 42rem; margin: 1rem auto; display: flex; gap: .5rem; }
+.toolbar a, .toolbar button { font: inherit; padding: .4rem .9rem; border: 1px solid #0f2a4a; background: #fff; color: #0f2a4a; border-radius: 4px; text-decoration: none; cursor: pointer; }
+.toolbar .primary { background: #0f2a4a; color: #fff; }
+.receipt { max-width: 42rem; margin: 0 auto 2rem; background: #fff; padding: 2rem; border: 1px solid #ccd; position: relative; }
+.receipt h1 { font-size: 15pt; text-align: center; margin: 1.1rem 0; }
+.receipt .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f2a4a; padding-bottom: .7rem; }
+.receipt .head .office { font-weight: 700; font-size: 13pt; color: #0f2a4a; }
+.receipt .head small { display: block; color: #444; font-size: 9pt; line-height: 1.6; }
+.receipt .head img { max-height: 3.6rem; }
+.receipt table.rows { width: 100%; border-collapse: collapse; }
+.receipt table.rows td { padding: .4rem .5rem; vertical-align: top; border-bottom: 1px dotted #ccc; }
+.receipt table.rows td:first-child { width: 28%; color: #333; }
+.receipt .amount { font-size: 14pt; font-weight: 700; border: 2px solid #0f2a4a; padding: .2rem .9rem; display: inline-block; }
+.receipt .sign { display: flex; justify-content: space-between; margin-top: 2.6rem; }
+.receipt .sign div { width: 45%; min-height: 5.5rem; border-top: 1px solid #333; padding-top: .3rem; text-align: center; }
+.receipt .foot { margin-top: 1.6rem; font-size: 9pt; color: #444; text-align: center; border-top: 1px solid #ccc; padding-top: .4rem; }
+.receipt .void { position: absolute; inset: 40% 0 auto 0; text-align: center; font-size: 56pt; font-weight: 700; color: rgba(200, 0, 0, .3); transform: rotate(-12deg); pointer-events: none; }
+@media print { body { background: #fff; } .toolbar { display: none !important; } .receipt { border: 0; padding: 0; margin: 0; max-width: none; } }

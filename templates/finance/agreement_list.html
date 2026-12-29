@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}الأتعاب{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3"><h1 class="h4 mb-0 me-auto">الأتعاب</h1>
+  {% if perms_app.finance_add %}<a class="btn btn-primary btn-sm" href="{% url 'finance:agreement_create' %}">اتفاق أتعاب جديد</a>{% endif %}
+  {% if perms_app.reports_view %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'finance:report' %}">التقرير المالي</a>{% endif %}
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="رقم الملف أو اسم الموكل أو رقمه"></div>
+  <div class="col-md-4"><select class="form-select" name="status"><option value="">كل الاتفاقات</option>
+    <option value="unpaid" {% if request.GET.status == 'unpaid' %}selected{% endif %}>عليها متبقٍّ</option>
+    <option value="late" {% if request.GET.status == 'late' %}selected{% endif %}>متأخرة عن الاستحقاق</option>
+    <option value="settled" {% if request.GET.status == 'settled' %}selected{% endif %}>مسدّدة</option></select></div>
+  <div class="col-md-3"><button class="btn btn-outline-secondary w-100">تصفية</button></div>
+</form>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="panel"><div class="text-secondary small">المتفق عليه</div><div class="h5 mb-0">{{ totals.agreed|money_html }}</div></div></div>
+  <div class="col-md-4"><div class="panel"><div class="text-secondary small">المحصّل فعلاً</div><div class="h5 mb-0">{{ totals.paid|money_html }}</div></div></div>
+  <div class="col-md-4"><div class="panel"><div class="text-secondary small">المتبقي</div><div class="h5 mb-0">{{ totals.remaining|money_html }}</div></div></div>
+</div>
+<div class="panel p-0 table-responsive"><table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>الملف</th><th>الموكل</th><th>المتفق عليه</th><th>المحصّل</th><th>المتبقي</th><th>الاستحقاق</th></tr></thead><tbody>
+  {% for a in object_list %}<tr>
+    <td><a href="{% url 'finance:agreement' a.pk %}">{{ a.case_file.number }}</a></td><td>{{ a.client.display_name }}</td>
+    <td>{{ a.agreed_amount|money_html }}</td><td>{{ a.paid_total|money_html }}</td>
+    <td>{% if a.remaining_total > 0 %}<strong>{{ a.remaining_total|money_html }}</strong>{% else %}<span class="badge text-bg-success">مسدّد</span>{% endif %}</td>
+    <td>{{ a.due_on|date:"d/m/Y"|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-secondary py-4">لا توجد اتفاقات أتعاب.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

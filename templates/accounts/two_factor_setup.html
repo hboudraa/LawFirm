@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}التحقق بخطوتين{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 40rem">
+  <h1 class="h4 mb-3">التحقق بخطوتين</h1>
+  {% if required %}<div class="alert alert-warning">دورك الوظيفي يُلزم بتفعيل التحقق بخطوتين قبل متابعة العمل.</div>{% endif %}
+  {% if enabled %}
+    <p><span class="badge text-bg-success">مفعّل</span></p><a class="btn btn-outline-secondary" href="{% url 'accounts:account' %}">رجوع</a>
+  {% else %}
+    <ol class="mb-3">
+      <li>ثبّت تطبيق مصادقة على هاتفك (مثل Google Authenticator أو Aegis أو Microsoft Authenticator).</li>
+      <li>امسح الرمز أدناه، أو أدخل المفتاح يدوياً.</li>
+      <li>اكتب الرمز الظاهر في التطبيق لتأكيد التفعيل.</li>
+    </ol>
+    <div class="d-flex flex-wrap gap-3 align-items-center mb-3"><div style="width:11rem;background:#fff;padding:.4rem;border-radius:.4rem">{{ qr|safe }}</div>
+      <div><div class="text-secondary small">المفتاح اليدوي</div><code dir="ltr" class="fs-6">{{ secret }}</code></div></div>
+    <form method="post" novalidate style="max-width:18rem">{% csrf_token %}
+      <div class="mb-3">{{ form.code }}{% for e in form.code.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      <button class="btn btn-primary">تفعيل</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

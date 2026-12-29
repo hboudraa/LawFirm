@@ -1,0 +1,4 @@
+{# المتغيرات: slug, pk, can_print, can_export #}
+{% if can_print %}<a class="btn btn-outline-secondary btn-sm" target="_blank" href="{% url 'reports:download_obj' slug pk 'pdf' %}">PDF</a>{% endif %}
+{% if can_export %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:download_obj' slug pk 'xlsx' %}">Excel</a>
+<a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:download_obj' slug pk 'docx' %}">Word</a>{% endif %}

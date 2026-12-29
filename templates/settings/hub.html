@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}الإعدادات{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">الإعدادات</h1>
+<div class="row g-3">
+{% for title, desc, url in sections %}
+  <div class="col-md-6 col-xl-4"><a class="panel d-block text-decoration-none h-100" href="{{ url }}">
+    <strong class="d-block mb-1">{{ title }}</strong><span class="text-secondary small">{{ desc }}</span>
+  </a></div>
+{% endfor %}
+</div>
+{% endblock %}

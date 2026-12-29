@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">{{ title }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'core:settings' %}">الإعدادات</a>
+  {% if perms_app.settings_add %}<a class="btn btn-primary btn-sm" href="{% url 'core:lookup_create' key %}">إضافة</a>{% endif %}
+</div>
+<div class="panel p-0 table-responsive">
+<table class="table mb-0 align-middle">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>{% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
+    <td class="text-end">
+      {% if perms_app.settings_change %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:lookup_edit' key row.obj.pk %}">تعديل</a>
+      <form class="d-inline" method="post" action="{% url 'core:lookup_toggle' key row.obj.pk %}">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-{% if row.obj.is_active %}danger{% else %}success{% endif %}">{% if row.obj.is_active %}تعطيل{% else %}تفعيل{% endif %}</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="{{ headers|length|add:1 }}" class="text-center text-secondary py-4">لا توجد عناصر بعد.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

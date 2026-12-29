@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+staticfiles/
+media_private/*
+!media_private/.gitkeep
+*.sqlite3
+deploy/certs/
+
+backups/
+backup_copy/*
+!backup_copy/.gitignore
+
+# إعدادات IDE والنسخ المحلية المؤقتة
+.idea/
+_phase6_backup_*/
+*.log
+*.anbk
+.DS_Store

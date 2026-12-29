@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}أتعاب {{ object.case_file.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">أتعاب الملف <a href="{% url 'cases:detail' object.case_file_id %}">{{ object.case_file.number }}</a></h1>
+  {% if perms_app.finance_add %}<a class="btn btn-primary btn-sm" href="{% url 'finance:payment_create' object.pk %}">تسجيل دفعة</a>{% endif %}
+  {% if perms_app.finance_change %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'finance:agreement_edit' object.pk %}">تعديل</a>{% endif %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="panel"><div class="text-secondary small">المتفق عليه</div><div class="h5 mb-0">{{ object.agreed_amount|money_html }}</div></div></div>
+  <div class="col-md-4"><div class="panel"><div class="text-secondary small">المحصّل فعلاً</div><div class="h5 mb-0">{{ object.paid_total|money_html }}</div></div></div>
+  <div class="col-md-4"><div class="panel"><div class="text-secondary small">المتبقي</div><div class="h5 mb-0">{{ object.remaining_total|money_html }}</div></div></div>
+</div>
+<div class="panel mb-3"><dl class="row mb-0">
+  <dt class="col-sm-3">الموكل</dt><dd class="col-sm-9"><a href="{% url 'clients:detail' object.client_id %}">{{ object.client.display_name }}</a> ({{ object.client.number }})</dd>
+  <dt class="col-sm-3">القضايا</dt><dd class="col-sm-9">{% for c in legal_cases %}{{ c.case_number|default:"بدون رقم" }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</dd>
+  <dt class="col-sm-3">تاريخ الاتفاق</dt><dd class="col-sm-9">{{ object.agreed_on|date:"d/m/Y" }}{% if object.mandate_date %} — التوكيل {{ object.mandate_date|date:"d/m/Y" }}{% endif %}</dd>
+  <dt class="col-sm-3">الاستحقاق</dt><dd class="col-sm-9">{{ object.due_on|date:"d/m/Y"|default:"—" }}</dd>
+  <dt class="col-sm-3">طريقة الدفع المتفق عليها</dt><dd class="col-sm-9">{{ object.payment_method|default:"—" }}</dd>
+  <dt class="col-sm-3">ملاحظات</dt><dd class="col-sm-9">{{ object.notes|default:"—"|linebreaksbr }}</dd>
+</dl></div>
+<div class="panel"><h2 class="h6 mb-3">الدفعات</h2>
+<div class="table-responsive"><table class="table table-sm align-middle mb-0">
+<thead><tr><th>الوصل</th><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>سجّلها</th><th></th></tr></thead><tbody>
+{% for p in payments %}<tr {% if p.reversal %}class="text-decoration-line-through text-secondary"{% endif %}>
+  <td>{{ p.receipt.number }}</td><td>{{ p.paid_on|date:"d/m/Y" }}</td><td>{{ p.amount|money_html }}{% if p.is_overpayment %} <span class="badge text-bg-warning">تجاوز بإذن</span>{% endif %}</td>
+  <td>{{ p.method }}{% if p.reference %} — {{ p.reference }}{% endif %}</td><td>{{ p.recorded_by|default:"—" }}</td>
+  <td class="text-end text-decoration-none">
+    {% if p.reversal %}<span class="badge text-bg-danger">ملغاة: {{ p.reversal.reason }}</span>{% else %}
+      {% if perms_app.finance_print %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'finance:receipt' p.pk %}">الوصل</a>{% endif %}
+      {% if perms_app.finance_delete %}<a class="btn btn-sm btn-outline-danger" href="{% url 'finance:payment_reverse' p.pk %}">إلغاء</a>{% endif %}
+    {% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-secondary">لا دفعات بعد.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

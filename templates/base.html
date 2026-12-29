@@ -1,0 +1,81 @@
+{% load static %}<!doctype html>
+<html lang="ar" dir="rtl" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ office_name }}{% endblock %}</title>
+  <script src="{% static 'js/theme-init.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.rtl.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% block body %}
+<div class="app-shell">
+  <aside class="app-sidebar" aria-label="القائمة الرئيسية">
+    <div class="brand">
+      {% if office_has_logo %}<img src="{% url 'lawyers:logo' %}?v={{ office_logo_version }}" alt="" class="brand-logo">{% endif %}
+      <strong>{{ office_name }}</strong>
+      <span>{{ office_subtitle }}</span>
+      <i class="rule"></i>
+    </div>
+    <nav class="side-nav">
+      <ul class="nav flex-column gap-1">
+        {% for item in nav_items %}
+        <li class="nav-item">
+          <a class="nav-link {% if item.name and request.resolver_match.view_name == item.name %}active{% elif item.prefix and item.prefix in request.resolver_match.view_name %}active{% endif %}" href="{{ item.url }}" title="{{ item.label }}">
+            <i class="bi {{ item.icon }}"></i><span class="side-label">{{ item.label }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button type="button" id="sidebar-toggle" class="btn btn-outline-secondary btn-sm" aria-label="طي القائمة الجانبية">
+        <i class="bi bi-list"></i>
+      </button>
+      <form class="d-none d-md-flex" role="search" method="get" action="{% url 'core:search' %}" style="min-width: 18rem">
+        <input class="form-control form-control-sm" type="search" name="q" placeholder="بحث شامل: موكل، ملف، قضية، خصم، وثيقة، وصل" aria-label="بحث شامل" minlength="2">
+      </form>
+      <div class="spacer"></div>
+      <button type="button" id="theme-toggle" class="btn btn-outline-secondary btn-sm" aria-label="تبديل الوضع الفاتح والداكن">
+        <i class="bi bi-circle-half"></i>
+      </button>
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-person-circle"></i> {{ request.user }}
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="{% url 'accounts:account' %}"><i class="bi bi-person-gear"></i> حسابي</a></li>
+          <li>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> تسجيل الخروج</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </header>
+    <main class="content">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/ui-actions.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

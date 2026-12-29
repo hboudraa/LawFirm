@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}التقارير والمستندات{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">التقارير والمستندات</h1>
+<p class="text-secondary">تشمل التقارير ما يحق لك رؤيته فقط. بطاقة الموكل وبطاقة الملف وتتبع القضية وكشف الحساب تجدها داخل صفحة كل منها. كل طباعة أو تصدير يُسجَّل في سجل النشاطات.</p>
+<div class="row g-3">
+{% for it in items %}{% with s=it.spec %}
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2 class="h6">{{ s.title }}</h2><p class="text-secondary small">{{ s.description }}</p>
+    <form method="get" id="f-{{ s.slug }}" class="row g-2 mb-2">
+      {% for f in s.fields %}
+        {% if f == "date_from" %}<div class="col-6"><label class="form-label small">من</label><input class="form-control form-control-sm" type="date" name="date_from"></div>
+        {% elif f == "date_to" %}<div class="col-6"><label class="form-label small">إلى</label><input class="form-control form-control-sm" type="date" name="date_to"></div>
+        {% elif f == "status" %}<div class="col-6"><label class="form-label small">حالة الملف</label><select class="form-select form-select-sm" name="status"><option value="">الكل</option><option value="open">مفتوح</option><option value="closed">مغلق</option></select></div>
+        {% elif f == "case_type" %}<div class="col-6"><label class="form-label small">نوع القضية</label><select class="form-select form-select-sm" name="case_type"><option value="">الكل</option>{% for t in case_types %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}</select></div>
+        {% elif f == "stage" %}<div class="col-6"><label class="form-label small">المرحلة</label><select class="form-select form-select-sm" name="stage"><option value="">الكل</option>{% for t in stages %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}</select></div>
+        {% elif f == "court" %}<div class="col-6"><label class="form-label small">الجهة القضائية</label><select class="form-select form-select-sm" name="court"><option value="">الكل</option>{% for t in courts %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}</select></div>
+        {% elif f == "lawyer" %}<div class="col-6"><label class="form-label small">المحامي</label><select class="form-select form-select-sm" name="lawyer"><option value="">الكل</option>{% for u in users %}<option value="{{ u.pk }}">{{ u }}</option>{% endfor %}</select></div>{% endif %}
+      {% endfor %}
+    </form>
+    <div class="d-flex gap-2">
+      {% for f in it.formats %}<button class="btn btn-sm {% if f == 'pdf' %}btn-primary{% else %}btn-outline-secondary{% endif %}" type="submit" form="f-{{ s.slug }}" formaction="{% url 'reports:download' s.slug f %}" {% if f == 'pdf' %}formtarget="_blank"{% endif %}>{% if f == 'pdf' %}PDF{% elif f == 'xlsx' %}Excel{% else %}Word{% endif %}</button>{% endfor %}
+    </div>
+  </div></div>
+{% endwith %}{% endfor %}
+</div>
+{% endblock %}

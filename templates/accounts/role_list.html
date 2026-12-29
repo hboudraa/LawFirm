@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}الأدوار{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">الأدوار</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounts:user_list' %}">المستخدمون</a>
+  {% if perms_app.users_add %}<a class="btn btn-primary btn-sm" href="{% url 'accounts:role_create' %}">دور جديد</a>{% endif %}
+</div>
+<div class="panel p-0 table-responsive">
+<table class="table mb-0 align-middle">
+  <thead><tr><th>الدور</th><th>النطاق</th><th></th></tr></thead>
+  <tbody>
+  {% for r in object_list %}
+  <tr>
+    <td>{{ r.name }}{% if r.is_system %} <span class="badge text-bg-light">أساسي</span>{% endif %}</td>
+    <td>{% if r.is_full_access %}كل الصلاحيات{% elif r.scope_assigned_only %}الملفات المسندة فقط{% else %}كل الملفات{% endif %}</td>
+    <td class="text-end">
+      {% if perms_app.users_change and not r.is_full_access %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:role_permissions' r.pk %}">الصلاحيات</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:role_edit' r.pk %}">تعديل</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
