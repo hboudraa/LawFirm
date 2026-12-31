@@ -10,7 +10,7 @@ media_private/*
 *.sqlite3
 deploy/certs/
 
-backups/
+/backups/
 backup_copy/*
 !backup_copy/.gitignore
 

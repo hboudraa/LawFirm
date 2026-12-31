@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}النسخ الاحتياطي{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">النسخ الاحتياطي</h1>
+{% if not health.passphrase_set %}<div class="alert alert-danger">عبارة التشفير (BACKUP_PASSPHRASE) غير مضبوطة: لا يمكن إنشاء نسخ احتياطية.</div>{% endif %}
+{% if health.stale %}<div class="alert alert-warning">{% if health.last_ok %}آخر نسخة سليمة قبل {{ health.age_days }} يوماً.{% else %}لا توجد أي نسخة سليمة بعد.{% endif %} يُنصح بنسخة يومية مجدولة.</div>{% endif %}
+{% if not health.pg_tools %}<div class="alert alert-danger">أدوات PostgreSQL (pg_dump) غير متوفرة على الخادم.</div>{% endif %}
+<div class="row g-3 mb-3">
+  <div class="col-md-8"><div class="panel h-100"><dl class="row mb-0">
+    <dt class="col-sm-4">النسخة الثانية</dt><dd class="col-sm-8">{% if health.copy_dir %}<code dir="ltr">{{ health.copy_dir }}</code>{% else %}<span class="text-warning">غير مضبوطة (BACKUP_COPY_DIR): النسخ على الخادم نفسه فقط</span>{% endif %}</dd>
+    <dt class="col-sm-4">آخر نسخة سليمة</dt><dd class="col-sm-8">{{ health.last_ok.created_at|date:"d/m/Y H:i"|default:"—" }}</dd>
+    <dt class="col-sm-4">الاستعادة</dt><dd class="col-sm-8 small text-secondary">لا تتم من المتصفح لأنها تستبدل بيانات النظام. تُنفَّذ في الطرفية بعد إيقاف التطبيق: <code dir="ltr">python manage.py restore_backup &lt;file&gt; --yes</code></dd>
+  </dl></div></div>
+  {% if perms_app.backups_add %}<div class="col-md-4"><div class="panel h-100"><form method="post" action="{% url 'backups:create' %}">{% csrf_token %}
+    <label class="form-label small">ملاحظة (اختياري)</label><input class="form-control mb-2" name="note" maxlength="255">
+    <button class="btn btn-primary w-100" {% if not health.passphrase_set %}disabled{% endif %}>إنشاء نسخة الآن</button>
+    <div class="form-text">قد تستغرق دقائق مع كثرة المرفقات.</div></form></div></div>{% endif %}
+</div>
+<div class="panel p-0 table-responsive"><table class="table mb-0 align-middle">
+<thead><tr><th>التاريخ</th><th>الملف</th><th>النوع</th><th>الحجم</th><th>الحالة</th><th>النسخة الثانية</th><th></th></tr></thead><tbody>
+{% for r in records %}<tr>
+  <td>{{ r.created_at|date:"d/m/Y H:i" }}</td><td dir="ltr" class="text-end">{{ r.filename }}</td><td>{{ r.get_kind_display }}</td>
+  <td>{{ r.size_bytes|filesizeformat }}</td>
+  <td>{% if r.status == 'verified' %}<span class="badge text-bg-success">{{ r.get_status_display }}</span>{% elif r.status == 'ok' %}<span class="badge text-bg-primary">{{ r.get_status_display }}</span>{% elif r.status == 'pruned' %}<span class="badge text-bg-secondary">{{ r.get_status_display }}</span>{% else %}<span class="badge text-bg-danger">{{ r.get_status_display }}</span>{% endif %}{% if r.error %}<div class="small text-danger">{{ r.error|truncatechars:120 }}</div>{% endif %}</td>
+  <td>{{ r.get_copy_status_display }}</td>
+  <td class="text-end text-nowrap">
+    {% if r.status == 'ok' or r.status == 'verified' or r.status == 'corrupt' %}
+      {% if perms_app.backups_change %}<form class="d-inline" method="post" action="{% url 'backups:verify' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">تحقق</button></form>{% endif %}
+      {% if perms_app.backups_export %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'backups:download' r.pk %}">تنزيل (مشفّر)</a>{% endif %}
+    {% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-center text-secondary py-4">لا نسخ احتياطية.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
