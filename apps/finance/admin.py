@@ -60,7 +60,9 @@ class PaymentReversalAdmin(ViewOnlyAdmin):
 
 
 @admin.register(Receipt)
-class ReceiptAdmin(admin.ModelAdmin):
+class ReceiptAdmin(ViewOnlyAdmin):
+    """الوصلات لا تُعدَّل ولا تُحذف من اللوحة (تُصدر من التطبيق فقط) حفاظاً على سلامة الطباعة والتدقيق."""
+
     list_display = ("number", "payment", "issued_on", "printed_count")
     list_filter = ("issued_on",)
     search_fields = ("number",)

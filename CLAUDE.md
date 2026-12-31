@@ -15,7 +15,7 @@
 | الإعداد الافتراضي | `config.settings.dev` (يُقرأ من `manage.py`) |
 | قاعدة بيانات التطوير | `db.sqlite3` عبر `.env` → `DATABASE_URL=sqlite:///db.sqlite3` (تحتوي بيانات تجريبية حقيقية **يجب عدم حذفها**) |
 | `.env` المحلي | `DEBUG=True`، `ALLOWED_HOSTS=localhost,127.0.0.1,192.168.0.196`، `SECRET_KEY=...` + متغيرات المرحلة 6 (`BACKUP_PASSPHRASE` عشوائية محلية، `BACKUP_COPY_DIR=./backup_copy`، `CSP_ENFORCE=False`، `ENABLE_ADMIN=True`) — لا تُستبدل بنسخة المصدر |
-| حساب التجربة | `admin` / `admin12345` |
+| حساب التجربة | حساب محلي مُنشأ للتجربة (بيانات الدخول غير منشورة في المستودع العام) |
 | الحزم (`requirements/base.txt`) | `Django==6.1.4`، `psycopg[binary]==3.3.10`، `django-environ==0.14.0`، `whitenoise==6.12.0`، `Pillow==13.0.0`، `algeria-geo==1.1.0`، `weasyprint==70.0`، `openpyxl==3.1.5`، `python-docx==1.2.0`، `cryptography==51.0.1`، `segno==1.6.6` |
 | التخزين الخاص | `media_private/` (لا يُخدَّم مباشرة، فقط عبر views محمية) + `backups/` و`backup_copy/` للنسخ المشفّرة |
 | خادم التطوير | `.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000` |

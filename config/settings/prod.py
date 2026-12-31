@@ -15,3 +15,7 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
+
+# لوحة Django تتجاوز قواعد التطبيق وسجل التدقيق: معطّلة إجبارياً في الإنتاج.
+# للصيانة المؤقتة فقط، تُفعَّل صراحةً بـ ENABLE_ADMIN=True في بيئة مغلقة.
+ENABLE_ADMIN = False

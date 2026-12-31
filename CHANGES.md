@@ -14,7 +14,7 @@
 | إصدار Django | 6.1.4 |
 | قاعدة البيانات المحلية | SQLite عبر `DATABASE_URL=sqlite:///db.sqlite3` |
 | ملف البيئة | `.env` محلي (`DEBUG=True`، `ALLOWED_HOSTS=localhost,127.0.0.1`) |
-| حساب الدخول للتجربة | `admin` / `admin12345` |
+| حساب الدخول للتجربة | حساب محلي مُنشأ للتجربة (بيانات الدخول غير منشورة في المستودع) |
 | الحزم الأساسية | `requirements/base.txt` (`algeria-geo==1.1.0` + `weasyprint==70.0` + `openpyxl==3.1.5` + `python-docx==1.2.0`) |
 | التخزين الخاص | `media_private/` (لا يُخدَّم مباشرة، فقط عبر views محمية) |
 | نتيجة الاختبارات | **314 اختباراً ناجحاً** (`python manage.py test`) |

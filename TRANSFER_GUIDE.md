@@ -33,7 +33,7 @@
    ```powershell
    .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
    ```
-7. افتح `http://127.0.0.1:8000/` وسجّل الدخول بـ `admin` / `admin12345`.
+7. افتح `http://127.0.0.1:8000/` وسجّل الدخول بحساب المدير الذي أنشأته محلياً بـ `createsuperuser`.
 
 ## 3. ملاحظات مهمة لمتابعة العمل
 - **قبل أي نشر فعلي:** غيّر `SECRET_KEY` في `.env` واضبط `DEBUG=False` و`ALLOWED_HOSTS` و`CSRF_TRUSTED_ORIGINS`.
